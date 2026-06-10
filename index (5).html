@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أسعار باقات المنصات التعليمية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: #0f172a;
+            --text-main: #ffffff;
+            --bronze: #ff9f43;
+            --silver: #00d2d3;
+            --gold: #ffdd59;
+            --diamond: #00a8ff;
+            --heroic: #ff4757;
+            --master: #a55eea;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 40px 20px; overflow-x: hidden; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { font-size: 2.5rem; font-weight: 900; background: linear-gradient(to left, #fff, #00d2d3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: #64748b; margin-top: 10px; }
+
+        /* أزرار التحكم والتبديل بين المجموعات */
+        .tabs-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 50px; }
+        .tab-btn { background: #1e293b; color: #94a3b8; border: 2px solid #334155; padding: 12px 30px; border-radius: 50px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .tab-btn.active { background: #fff; color: #080c14; border-color: #fff; box-shadow: 0 0 20px rgba(255, 255, 255, 0.4); }
+
+        /* منطقة عرض الكروت */
+        .pricing-section { display: none; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 35px; }
+        .pricing-section.active { display: grid; animation: fadeIn 0.5s ease-in-out; }
+
+        /* شاسيه الكارت بتأثير الـ 3D Flip */
+        .flip-card { background-color: transparent; width: 100%; height: 500px; perspective: 1000px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+
+        /* واجهة وظهر الكارت */
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: var(--card-bg); border: 1px solid #1e293b; border-radius: 24px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .card-back { transform: rotateY(180deg); border-color: var(--p-color); }
+
+        /* المربع الملون والمضيء لاسم الباقة */
+        .name-box { width: 100%; padding: 18px; border-radius: 16px; font-size: 1.5rem; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); border: 2px solid var(--p-color); background: linear-gradient(135deg, rgba(0,0,0,0.4), var(--p-color)); box-shadow: 0 0 15px var(--p-glow); animation: glowPulse 2s infinite alternate; }
+
+        .price { font-size: 2.5rem; font-weight: 800; margin: 20px 0 10px; }
+        .price span { font-size: 1.1rem; color: #64748b; }
+        .desc { color: #94a3b8; font-size: 1rem; line-height: 1.6; }
+
+        /* الأزرار داخل الكروت */
+        .action-btn { width: 100%; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 1.1rem; cursor: pointer; border: none; text-decoration: none; text-align: center; transition: all 0.3s; }
+        .view-btn { background: #1e293b; color: #fff; border: 1px solid #334155; }
+        .view-btn:hover { background: #fff; color: #000; }
+        .order-btn { background: #25D366; color: #fff; font-weight: 900; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3); }
+        .order-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37, 211, 102, 0.5); }
+        .back-btn { background: transparent; color: var(--p-color); border: 1px dashed var(--p-color); margin-top: 10px; padding: 8px; }
+
+        /* قائمة المميزات داخل الظهر */
+        .features-list { width: 100%; text-align: right; list-style: none; overflow-y: auto; padding-left: 5px; margin-bottom: 15px; }
+        .features-list li { font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+
+        /* تحديد ألوان مخصصة لكل باقة */
+        .b-bronze { --p-color: var(--bronze); --p-glow: rgba(255, 159, 67, 0.4); }
+        .b-silver { --p-color: var(--silver); --p-glow: rgba(0, 210, 211, 0.4); }
+        .b-gold { --p-color: var(--gold); --p-glow: rgba(255, 221, 89, 0.4); }
+        .b-diamond { --p-color: var(--diamond); --p-glow: rgba(0, 168, 255, 0.4); }
+        .b-heroic { --p-color: var(--heroic); --p-glow: rgba(255, 71, 87, 0.4); }
+        .b-master { --p-color: var(--master); --p-glow: rgba(165, 94, 234, 0.4); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes glowPulse { from { box-shadow: 0 0 10px var(--p-glow); } to { box-shadow: 0 0 25px var(--p-glow); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🚀 أسعار باقات المنصات التعليمية</h1>
+            <p>اختر فئة الباقات المناسبة لك واطلع على التفاصيل والمميزات بالكامل</p>
+        </header>
+
+        <!-- أزرار التبديل الذكية -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('start')">باقات الانطلاق 🚀</button>
+            <button class="tab-btn" onclick="switchTab('pro')">باقات المحترفين والأكاديميات 👑</button>
+        </div>
+
+        <!-- المجموعة الأولى: باقات الانطلاق -->
+        <div id="start-group" class="pricing-section active">
+            
+            <!-- البرونزية -->
+            <div class="flip-card b-bronze" id="card-bronze">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">الباقة البرونزية 🥉</div>
+                        <div class="price">2,999 <span>جنيه</span></div>
+                        <p class="desc">بداية ممتازة ومناسبة جداً للمدرسين المبتدئين في عالم التدريس أونلاين بأقل تكلفة.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-bronze')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🔐 صفحة Login احترافية</li>
+                            <li>📊 Dashboard بسيط لإدارة المنصة</li>
+                            <li>🎥 رفع فيديوهات الشرح بسلاسة</li>
+                            <li>📝 صفحة خاصة بالواجبات للطلاب</li>
+                            <li>📱 تصميم Responsive متوافق مع الموبايل</li>
+                            <li>🌙 دعم الـ Dark Mode مريح للعين</li>
+                            <li>⚡ سرعة تحميل ممتازة للتصفح</li>
+                            <li>🎨 تصميم عصري وبسيط جداً</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(الباقة%20البرونزية%20-%202999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-bronze')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الفضية -->
+            <div class="flip-card b-silver" id="card-silver">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">الباقة الفضية 🥈</div>
+                        <div class="price">6,999 <span>جنيه</span></div>
+                        <p class="desc">الأكثر طلباً وتوازناً! تمنحك أدوات ممتازة لمتابعة وتقييم درجات طلابك.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-silver')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🎁 كل مميزات الباقة البرونزية الأساسية</li>
+                            <li>📈 نظام ذكي لرصد ومتابعة درجات الطلاب</li>
+                            <li>🌗 دعم كامل للوضعين Light / Dark Mode</li>
+                            <li>✨ تأثيرات حركية Animations ناعمة وبسيطة</li>
+                            <li>🎨 تصميم واجهات UI مخصص واحترافي</li>
+                            <li>🛡️ حماية وتأمين متطور لتسجيل الدخول</li>
+                            <li>📂 صفحات منظمة ومقسمة لحساب الطالب</li>
+                            <li>🚀 تحسين شامل لتجربة المستخدم UX</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(الباقة%20الفضية%20-%206999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-silver')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الذهبية -->
+            <div class="flip-card b-gold" id="card-gold">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">الباقة الذهبية 🥇</div>
+                        <div class="price">14,999 <span>جنيه</span></div>
+                        <p class="desc">منصة متكاملة ومحترفة تتيح لك تقسيم محاضراتك وتوفير ملازم الـ PDF.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-gold')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🎁 كل مميزات الباقة الفضية السابقة</li>
+                            <li>👨‍🏫 لوحة تحكم كاملة للمدرس لإدارة كل شيء</li>
+                            <li>📄 رفع ملفات ومذكرات بصيغة PDF للطلاب</li>
+                            <li>🗂️ تقسيم احترافي للكورسات والمحاضرات</li>
+                            <li>🔔 نظام إشعارات فوري داخل المنصة</li>
+                            <li>🎬 حركات ومؤثرات بصريّة Premium Motion</li>
+                            <li>🔍 ميزة البحث الذكي داخل محتوى المنصة</li>
+                            <li>⭐ تصميم فخم وفريد ومريح للطلاب</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(الباقة%20الذهبية%20-%2014999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-gold')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- المجموعة الثانية: باقات المحترفين والأكاديميات -->
+        <div id="pro-group" class="pricing-section">
+            
+            <!-- الدايموند -->
+            <div class="flip-card b-diamond" id="card-diamond">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">باقة الدايموند 💠</div>
+                        <div class="price">29,999 <span>جنيه</span></div>
+                        <p class="desc">منصة قوية جداً تدعم الامتحانات الأونلاين المتقدمة مع نظام إحصائيات متكامل.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-diamond')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🎁 كل مميزات الباقة الذهبية بالكامل</li>
+                            <li>✍️ نظام امتحانات أونلاين متطور وتصحيح تلقائي</li>
+                            <li>🧑‍🎓 حسابات كاملة للملف الشخصي لكل طالب</li>
+                            <li>📊 إحصائيات دقيقة لمستوى الطالب وتقاريره</li>
+                            <li>🎨 تخصيص كامل لألوان المنصة حسب رغبتك</li>
+                            <li>🛡️ حماية مشددة وأداء فائق السرعة</li>
+                            <li>✨ Animations متقدمة لرفع جودة التصفح</li>
+                            <li>💎 واجهات وتصاميم احترافية وفخمة جداً</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(باقة%20الدايموند%20-%2029999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-diamond')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الهيرويك -->
+            <div class="flip-card b-heroic" id="card-heroic">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">الباقة الهيرويك 🔥</div>
+                        <div class="price">49,999 <span>جنيه</span></div>
+                        <p class="desc">حوّل عملك لمستوى أكاديمية ضخمة بنظام اشتراكات متطور وربط الاستضافة والدومين.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-heroic')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🎁 كل مميزات باقة الدايموند السابقة</li>
+                            <li>💳 نظام اشتراكات شهري وسنوي متكامل</li>
+                            <li>⚙️ لوحة تحكم متطورة وضخمة جداً للإدارة</li>
+                            <li>📈 تقارير تفصيلية شاملة لكل حركة وحساب</li>
+                            <li>🛠️ دعم فني مخصص ومتواصل لحل المشاكل</li>
+                            <li>🌐 ربط وحجز الدومين الخاص بك والاستضافة</li>
+                            <li>⚡ أداء فائق السرعة Ultra Fast Performance</li>
+                            <li>📐 واجهات Ultra Modern تضاهي المنصات العالمية</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(الباقة%20الهيرويك%20-%2049999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-heroic')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الماستر -->
+            <div class="flip-card b-master" id="card-master">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <div class="name-box">باقة الماستر 👑</div>
+                        <div class="price">79,999 <span>جنيه</span></div>
+                        <p class="desc">القمة الفنية والبرمجية! تصميم مخصص بالكامل من الصفر يبني البراند الخاص بك.</p>
+                        <button class="action-btn view-btn" onclick="toggleFlip('card-master')">اضغط للاطلاع 👀</button>
+                    </div>
+                    <div class="card-back">
+                        <ul class="features-list">
+                            <li>🎨 تصميم كاستم (Custom) بالكامل ومبتكر من الصفر</li>
+                            <li>🏷️ Branding كامل ومميز خاص بالاستاذ وشعاره</li>
+                            <li>🧠 هندسة UX/UI متطورة واحترافية لأقصى درجة</li>
+                            <li>🎬 نظام Motion متقدم وجرافيك ديناميكي ساحر</li>
+                            <li>🔑 نظام صلاحيات متكامل (مدرس، مساعد، طالب)</li>
+                            <li>🚀 أعلى Performance وسرعة سيرفرات ممكنة</li>
+                            <li>📈 بنية برمجية مجهزة للتوسع المستقبلي والأعداد الكبيرة</li>
+                            <li>🥇 دعم كامل، أولوية قصوى، واهتمام خاص بالمشروع</li>
+                        </ul>
+                        <a href="https://wa.me/201007025320?text=يا%20بشمهندس%20أنا%20محتاج%20أطلب%20(باقة%20الماستر%20-%2079999%20جنيه)" target="_blank" class="action-btn order-btn">اطلب الباقة الآن 🟢</a>
+                        <button class="action-btn back-btn" onclick="toggleFlip('card-master')">رجوع للخلف</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- جافا سكريبت للتحكم بالتبويبات وقلب الكروت -->
+    <script>
+        function switchTab(type) {
+            // تبديل الأزرار النشطة
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // تبديل المجموعات المعروضة
+            const startGroup = document.getElementById('start-group');
+            const proGroup = document.getElementById('pro-group');
+
+            if (type === 'start') {
+                startGroup.classList.add('active');
+                proGroup.classList.remove('active');
+            } else {
+                proGroup.classList.add('active');
+                startGroup.classList.remove('active');
+            }
+        }
+
+        function toggleFlip(cardId) {
+            const card = document.getElementById(cardId);
+            card.classList.toggle('flipped');
+        }
+    </script>
+</body>
+</html>
